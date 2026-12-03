@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>DAWNBID HARBOR — a fish-market tycoon</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="brand">DAWNBID <span>HARBOR</span></div>
+    <div class="stat cash"><label>CASH</label><strong id="hud-cash">$0</strong></div>
+    <div class="stat"><label>NET WORTH</label><strong id="hud-worth">$0</strong></div>
+    <div class="stat day"><label id="hud-daylabel">DAY 1</label><div class="daybar"><i id="hud-dayfill"></i></div><small id="hud-phase">Dawn Auction</small></div>
+    <div class="stat"><label>WEATHER</label><strong id="hud-weather">—</strong></div>
+    <div class="stat"><label>REPUTATION</label><strong id="hud-rep" class="stars">★★☆☆☆</strong></div>
+    <div class="stat goal"><label>GOAL $5,000 BY DAY 10</label><div class="goalbar"><i id="hud-goalfill"></i></div></div>
+    <div class="speeds">
+      <button id="btn-pause" title="Pause (Space)">II</button>
+      <button id="btn-1x" class="on">1x</button>
+      <button id="btn-2x">2x</button>
+    </div>
+  </header>
+
+  <div id="mid">
+    <aside id="left">
+      <section class="panel" id="auction-panel">
+        <h2>DAWN AUCTION <span id="auction-state"></span></h2>
+        <div id="lots"></div>
+        <button id="btn-open" class="primary hidden">OPEN THE MARKET</button>
+      </section>
+      <section class="panel" id="store-panel">
+        <h2>COLD STORE</h2>
+        <div class="meterrow"><span>Crates</span><div class="meter"><i id="store-fill"></i></div><b id="store-num">0/60</b></div>
+        <div class="meterrow"><span>Freshness</span><div class="meter fresh"><i id="fresh-fill"></i></div><b id="fresh-num">0%</b></div>
+        <button id="btn-ice" class="wide">ICE VAULT +40 crates — $350</button>
+      </section>
+      <section class="panel hidden" id="order-panel">
+        <h2>SPECIAL ORDER</h2>
+        <p id="order-text"></p>
+        <div class="meter"><i id="order-fill"></i></div>
+        <p class="bonus" id="order-bonus"></p>
+      </section>
+      <section class="panel" id="event-panel">
+        <h2>HARBOR WIRE</h2>
+        <p id="wire">The gulls are loud. A good omen, probably.</p>
+      </section>
+    </aside>
+
+    <main id="scene">
+      <div id="skyline"></div>
+      <div id="plots"></div>
+      <div id="quay"><div id="crowd"></div></div>
+      <div id="popups"></div>
+      <div id="scene-banner" class="hidden"></div>
+    </main>
+
+    <aside id="right">
+      <section class="panel" id="inspector">
+        <h2>STALL INSPECTOR</h2>
+        <div id="inspector-body"><p class="dim">Click a stall on the quay to inspect it: pricing, upgrades and crew.</p></div>
+      </section>
+      <section class="panel" id="crew-panel">
+        <h2>CREW &amp; STAFF</h2>
+        <div id="roster"></div>
+      </section>
+    </aside>
+  </div>
+
+  <footer id="buildbar">
+    <div class="buildlabel">BUILD<br>STALLS</div>
+    <div id="buildcards"></div>
+    <div id="buildhint">Pick an empty dock plot, then choose a stall.</div>
+  </footer>
+</div>
+
+<div id="title" class="overlay">
+  <div class="title-art">
+    <svg class="cranes" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <g fill="#10384a">
+        <path d="M120 300 V90 h14 v210 z M60 90 h340 v12 H60 z M380 90 l90 60 -6 8 -88 -56 z M470 150 v60 h-8 v-60 z"/>
+        <path d="M880 300 V120 h12 v180 z M820 120 h300 v10 H820 z M900 120 l-70 44 5 7 68 -42 z"/>
+        <path d="M240 300 l26 -34 h64 l22 34 z M560 300 l30 -40 h84 l26 40 z M980 300 l22 -28 h54 l18 28 z"/>
+      </g>
+    </svg>
+    <div class="sun"></div>
+  </div>
+  <h1 class="game-title">DAWNBID <span>HARBOR</span></h1>
+  <p class="tagline">Bid for the dawn catch, raise your stalls on the quay,<br>and turn ten days of fish into a harbor fortune.</p>
+  <button id="btn-begin" class="begin">BEGIN THE DAWN</button>
+  <div class="title-cards">
+    <div class="tcard"><h3>STARTING PURSE</h3><p><b>$900</b> cash · <b>10 crates</b> in the cold store<br>Rent $120 a night. The Guild counts worth, not promises.</p></div>
+    <div class="tcard"><h3>STARTING CREW</h3><p><b>Mara Voss</b> Head Griller · $42 / night<br><b>Tomas Beck</b> Fishmonger · $38 / night</p></div>
+    <div class="tcard"><h3>THE GOAL</h3><p>Reach <b>$5,000 net worth by Day 10</b>.<br>Run dry at a dawn ledger and the harbor takes your plots.</p></div>
+  </div>
+  <div class="hints"><span><kbd>Click</kbd> a plot to build</span><span><kbd>Bid</kbd> at the dawn auction</span><span><kbd>1–6</kbd> quick build</span><span><kbd>Space</kbd> pause</span><span><kbd>Esc</kbd> close panels</span></div>
+</div>
+
+<div id="ledger" class="overlay hidden">
+  <div class="sheet">
+    <h1 id="ledger-title">DAY 1 — THE DAWN LEDGER</h1>
+    <div id="ledger-rows"></div>
+    <div id="ledger-totals"></div>
+    <div id="ledger-note"></div>
+    <button id="btn-nextday" class="begin">BEGIN THE NEXT DAWN</button>
+  </div>
+</div>
+
+<div id="end" class="overlay hidden">
+  <div class="sheet">
+    <h1 id="end-title">HARBOR MASTER</h1>
+    <p id="end-text"></p>
+    <div id="end-stats"></div>
+    <button id="btn-again" class="begin">PLAY AGAIN</button>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
